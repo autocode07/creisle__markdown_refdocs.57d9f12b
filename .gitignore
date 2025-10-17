@@ -1,0 +1,13 @@
+.vscode
+tmp
+venv
+*.egg-info
+*.pyc
+*__pycache__*
+htmlcov
+.coverage
+build-docs
+docs/reference
+build
+dist
+.mypy_cache
