@@ -66,14 +66,6 @@ class ModuleAnalyzer(ast.NodeVisitor):
         if not node.parent:
             return None
         parent = node.parent
-        while True:
-            if not self.namespace_headers and isinstance(parent, ast.Module):
-                break
-            try:
-                parents.append(parent.name)
-                parent = parent.parent
-            except Exception:
-                break
         parents.reverse()
         return '.'.join(parents + [name])
 
