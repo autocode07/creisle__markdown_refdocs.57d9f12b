@@ -34,7 +34,7 @@ def get_lines_covered(node: ast.AST) -> Tuple[int, int]:
     return min(lines), max(lines)
 
 
-class ModuleAnalyzer(ast.NodeVisitor):
+class ModuleAnalyzer():
     """
     Parse a python module into reference docs using the source code and docstrings
     """
