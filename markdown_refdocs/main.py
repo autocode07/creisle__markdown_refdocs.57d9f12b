@@ -80,10 +80,10 @@ class ModuleAnalyzer(ast.NodeVisitor):
     def get_source_segment(self, node: ast.AST, expected_end_char: str = None) -> str:
         # only builtin  in py3.8+ so re-implemented here
         start, end = get_lines_covered(node)
-        content = '\n'.join(self.lines[start - 1 : end])
+        content = '\n'.join(self.lines[start + 1 : end])
         if expected_end_char and not content.strip().endswith(expected_end_char):
             end += 1
-            content = '\n'.join(self.lines[start - 1 : end])
+            content = '\n'.join(self.lines[start + 1 : end])
         return content
 
     def get_function_def_segment(self, node: ast.FunctionDef) -> str:
