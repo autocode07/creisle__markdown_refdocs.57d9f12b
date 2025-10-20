@@ -237,49 +237,6 @@ class ModuleAnalyzer(ast.NodeVisitor):
 
         return result
 
-    def visit_Module(self, node: ast.Module) -> ParsedModule:
-        """
-        Convert a module into markdown
-        """
-        classes: List[ParsedClass] = []
-        functions: List[ParsedFunction] = []
-        constants: List[ParsedVariable] = []
-        result = ParsedModule(
-            {
-                'name': self.name,
-                'variables': constants,
-                'functions': functions,
-                'classes': classes,
-                'hidden': False,
-                'description': ast.get_docstring(node) or '',
-            }
-        )
-        node.name = self.name
-
-        # register parents
-        for subnode in ast.walk(node):
-            for child in ast.iter_child_nodes(subnode):
-                child.parent = subnode
-
-        for elem in node.body:
-            subnode = self.visit(elem)
-            if not subnode:
-                continue
-            if isinstance(elem, ast.ClassDef):
-                classes.append(cast(ParsedClass, subnode))
-            elif isinstance(elem, ast.FunctionDef):
-                functions.append(cast(ParsedFunction, subnode))
-            elif isinstance(elem, ast.Assign):
-                constants.extend(cast(ParsedVariable, subnode))
-            elif isinstance(elem, ast.AnnAssign):
-                constants.append(cast(ParsedVariable, subnode))
-
-        module_docstring = ast.get_docstring(node)
-        if not classes and not functions and not module_docstring and self.hide_undoc:
-            result['hidden'] = True
-
-        return result
-
     def visit_Name(self, node: ast.Name) -> str:
         return node.id
 
@@ -325,34 +282,6 @@ class ModuleAnalyzer(ast.NodeVisitor):
                 )
             )
         return result
-
-    def visit_AnnAssign(self, node: ast.AnnAssign) -> List[Union[ParsedVariable, ParsedClass]]:
-        expected_end_char = None
-
-        if isinstance(node.value, ast.List):
-            expected_end_char = ']'
-        elif isinstance(node.value, ast.Call):
-            expected_end_char = ')'
-
-        if self.visit(node.annotation) == 'TypedDict':
-            return ParsedClass(
-                {
-                    'name': self.visit(node.target),
-                    'source_code': left_align_block(
-                        self.get_source_segment(node, expected_end_char)
-                    ),
-                    'attributes': self.visit(node.value),
-                    'type': 'TypedDict',
-                }
-            )
-
-        return ParsedVariable(
-            {
-                'name': self.visit(node.target),
-                'source_code': left_align_block(self.get_source_segment(node, expected_end_char)),
-                'type': self.visit(node.annotation),
-            }
-        )
 
     def visit_Attribute(self, node: ast.Attribute) -> str:
         name = self.visit(node.value)
