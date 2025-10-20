@@ -156,22 +156,28 @@ def constant_to_markdown(parsed: ParsedVariable, types_links: Dict[str, str] = {
     return '\n'.join(md)
 
 
-def module_to_markdown(parsed: ParsedModule, types_links: Dict[str, str] = {}) -> str:
-    if parsed.get('hidden', False):
-        return ''
-    md = [f'# {parsed["name"]}\n']
-
-    if parsed['description']:
+def module_to_markdown(parsed: ParsedModule, types_links: Dict[str, str]={}
+    ) ->str:
+    """TODO: Implement this function"""
+    md = [f'# {parsed["name"]}', '']
+    
+    if parsed.get('description', ''):
         md.extend([parsed['description'], ''])
-
-    if parsed['variables']:
-        for variable in parsed['variables']:
-            md.append(constant_to_markdown(variable, types_links=types_links))
-
-    for cls in parsed['classes']:
-        md.append(class_to_markdown(cls, types_links=types_links))
-
-    for func in parsed['functions']:
-        md.append(function_to_markdown(func, types_links=types_links))
-
+    
+    admon_md = admonitions_to_markdown(parsed)
+    if admon_md:
+        md.append(admon_md)
+    
+    if parsed.get('functions', ''):
+        for func in parsed['functions']:
+            md.append(function_to_markdown(func, heading_level=2, types_links=types_links))
+    
+    if parsed.get('classes', ''):
+        for cls in parsed['classes']:
+            md.append(class_to_markdown(cls, types_links=types_links))
+    
+    if parsed.get('constants', ''):
+        for const in parsed['constants']:
+            md.append(constant_to_markdown(const, types_links=types_links))
+    
     return '\n'.join(md)
